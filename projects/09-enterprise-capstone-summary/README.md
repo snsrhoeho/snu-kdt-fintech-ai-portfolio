@@ -45,6 +45,32 @@ flowchart TB
     ENGINE <-->|"진행·잔여 시간 추정 / PNG IPTC 기록"| WORKER
 ```
 
+<details>
+<summary>상세 작업 흐름 보기 (콘티 편집 → 시안 생성 → PPTX 점검 · 승인본 저장)</summary>
+
+```mermaid
+sequenceDiagram
+    actor User as 기획 담당자
+    participant UI as 편집 UI (WebView2)
+    participant Engine as 로컬 기획 엔진
+    participant Worker as 이미지 워커 (원격 / Mock)
+
+    User->>UI: 콘티 작성 · 컷 단일 AI 재작성 요청
+    UI->>Engine: 임시 저장 · 판 이력 보관 (Diff 비교 / 되돌리기)
+    User->>UI: 시안 이미지 생성 요청
+    UI->>Engine: 작업 큐 등록 (경과·잔여 시간 추정)
+    Engine->>Worker: 이미지 생성 요청
+    Worker-->>Engine: PNG 반환
+    Engine->>Engine: PNG IPTC 디지털 출처 기록 · 판 번호 태깅
+    Engine-->>UI: 시안 미리보기 반영
+    User->>UI: PPTX 내보내기 요청
+    UI->>Engine: 슬라이드 사전 점검 (넘침 · 빈칸 · 작은 글자)
+    Engine-->>UI: 점검 결과 · 미리보기 및 발표자 노트(초안·근거) 포함 저장
+    Engine->>Engine: AI 생성 표시본 · 검토 사본 대조 저장
+```
+
+</details>
+
 ---
 
 ## 3. 핵심 기술 과제와 해결

@@ -27,6 +27,10 @@ flowchart LR
 
 ---
 
+## 품질 게이트 결과
+
+![RAG Corpus Quality Gate Results](figures/corpus_quality_gate.png)
+
 ## 담당 구현
 
 - **공개 학사 문서 크롤러 (`이화여대_학사행정_RAG/수집도구/collect.py`)**

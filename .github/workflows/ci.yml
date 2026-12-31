@@ -11,10 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -32,6 +32,19 @@ jobs:
           for f in files:
               py_compile.compile(str(f), doraise=True)
           print(f"Syntax OK: {len(files)} Python files")
+          EOF
+
+      - name: Validate Jupyter notebooks (JSON & nbformat schema)
+        run: |
+          python - <<'EOF'
+          import json
+          from pathlib import Path
+          nbs = sorted(Path("projects").rglob("*.ipynb"))
+          for p in nbs:
+              data = json.loads(p.read_text(encoding="utf-8"))
+              assert "cells" in data and isinstance(data["cells"], list), f"Invalid notebook: {p}"
+              assert "nbformat" in data, f"Missing nbformat: {p}"
+          print(f"Notebooks OK: {len(nbs)} files")
           EOF
 
       - name: Run offline unit tests (08-english-speaking-chatbot)
@@ -57,4 +70,41 @@ jobs:
               print("Broken links found:\n" + "\n".join(broken))
               sys.exit(1)
           print("All relative Markdown links verified OK")
+          EOF
+
+      - name: Guard against secrets, .env files, and local OS paths
+        run: |
+          python - <<'EOF'
+          import re, sys
+          from pathlib import Path
+
+          forbidden_names = {".env", "worker.token"}
+          forbidden_exts = {".pem", ".key", ".token"}
+          patterns = {
+              "openai_key": re.compile(r"sk-(?:proj-|live-|test-)?[A-Za-z0-9_-]{16,}"),
+              "github_token": re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}"),
+              "google_key": re.compile(r"AIza[0-9A-Za-z\-_]{35}"),
+              "aws_key": re.compile(r"AKIA[0-9A-Z]{16}"),
+              "priv_key": re.compile(r"BEGIN [A-Z ]*PRIVATE KEY"),
+              "os_path": re.compile(r"(/Users/[A-Za-z0-9._-]+|C:\\\\Users\\\\[A-Za-z0-9._-]+|C:\\Users\\[A-Za-z0-9._-]+)"),
+          }
+
+          issues = []
+          for p in sorted(Path(".").rglob("*")):
+              if not p.is_file() or ".git" in p.parts:
+                  continue
+              if p.name in forbidden_names or (p.name.startswith(".env.") and p.name != ".env.example") or p.suffix.lower() in forbidden_exts:
+                  issues.append(f"Forbidden file: {p}")
+                  continue
+              if p.suffix.lower() in {".png", ".jpg", ".jpeg", ".gif", ".ico"} or p == Path(".github/workflows/ci.yml"):
+                  continue
+              txt = p.read_text(encoding="utf-8", errors="ignore")
+              for name, pat in patterns.items():
+                  if pat.search(txt):
+                      issues.append(f"[{name}] detected in {p}")
+
+          if issues:
+              print("Security/hygiene guard failed:\n" + "\n".join(issues))
+              sys.exit(1)
+          print("Security & path hygiene guard passed (0 findings)")
           EOF
