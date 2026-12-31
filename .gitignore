@@ -1,0 +1,39 @@
+# Secrets & environment files (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.token
+*.secret
+*credentials*.json
+
+# Python & notebooks
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Large datasets, model binaries, archives
+*.parquet
+*.pkl
+*.joblib
+*.pt
+*.pth
+*.bin
+*.onnx
+*.zip
+*.tar.gz
+*.exe
+*.mp4
+*.mov
+
+# OS & IDE files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+demo_output/
+conversations/

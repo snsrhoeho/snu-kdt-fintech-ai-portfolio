@@ -1,0 +1,26 @@
+# Pinned versions for the training/ package (text_only / image_only / multimodal_gmu /
+# multimodal_concat), captured 2026-09-13 from the interpreter this code is actually run
+# with on this Mac (/opt/anaconda3/bin/python3, see smoke_test.py's "Run with" comment).
+#
+# Why this file exists: for a fair cross-machine model-vs-model comparison, every one of the
+# ~6 machines running a Stage1 Optuna search must use the SAME library versions -- different
+# torch/transformers/optuna versions can silently change default behavior (e.g. dtype
+# defaults, tokenizer padding behavior, kernel implementations, Optuna sampler internals)
+# even with identical code and an identical seed. Install with:
+#
+#     pip install -r requirements.txt
+#
+# python: 3.13.9 (all 6 machines should also match this Python minor version; transformers/
+# torch wheels and their default behavior can vary across Python versions too)
+
+torch==2.14.0
+transformers==5.17.0
+tokenizers==0.23.2
+safetensors==0.8.0
+huggingface_hub==1.29.0
+optuna==5.0.0
+numpy==2.3.5
+pandas==2.3.3
+pyarrow==21.0.0
+scikit-learn==1.7.2
+pillow==12.3.0

@@ -1,0 +1,3 @@
+task,model,final_threshold_median
+classification,LogisticRegression_L2,0.08897701278328896
+regression,XGBRegressor,0.02052779560908675
