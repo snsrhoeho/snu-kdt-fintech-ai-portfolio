@@ -1,0 +1,60 @@
+name: Portfolio CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install offline test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install "openai>=1.68,<3" "python-dotenv>=1,<2"
+
+      - name: Check Python syntax across portfolio
+        run: |
+          python - <<'EOF'
+          import py_compile
+          from pathlib import Path
+          files = sorted(Path("projects").rglob("*.py"))
+          for f in files:
+              py_compile.compile(str(f), doraise=True)
+          print(f"Syntax OK: {len(files)} Python files")
+          EOF
+
+      - name: Run offline unit tests (08-english-speaking-chatbot)
+        working-directory: projects/08-english-speaking-chatbot
+        run: python -m unittest -v test_chatbot.py test_speech.py
+
+      - name: Verify relative Markdown links
+        run: |
+          python - <<'EOF'
+          import re, sys
+          from pathlib import Path
+          link_pat = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+          broken = []
+          for md in sorted(Path(".").rglob("*.md")):
+              txt = md.read_text(encoding="utf-8")
+              for raw in link_pat.findall(txt):
+                  if raw.startswith(("http://", "https://", "mailto:", "#")):
+                      continue
+                  target = (md.parent / raw.split("#")[0]).resolve()
+                  if not target.exists():
+                      broken.append(f"{md} -> {raw}")
+          if broken:
+              print("Broken links found:\n" + "\n".join(broken))
+              sys.exit(1)
+          print("All relative Markdown links verified OK")
+          EOF

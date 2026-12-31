@@ -26,12 +26,16 @@ flowchart LR
 
 ---
 
-## 주요 구현
+## 스마트 컨트랙트 인터페이스 (`OriginChainRegistry.sol`)
 
-- **권한 제어**: `authorizeIssuer`, `revokeIssuer`로 승인된 발급자만 등록·개정 허용
-- **버전·해시 관리**: `registerContent`(V1), `addRevision`(V2/V3 연결), 중복 파일 해시 차단, `findByHash` 역조회 인덱스
-- **비파괴 상태 이력**: `changeStatus`, `getStatusHistory`로 삭제 없이 정정·철회 이력 누적 저장
-- **로컬 EVM 검증 (`demo.py`, `OriginChain_PoC.ipynb`)**: 배포 → V1 등록 → V2 연결 → 미승인 지갑 차단 → 원본/변조 해시 검증 → 다중 플랫폼 동일 조회 → `Corrected` 상태 이력 확인
+| 함수 | 권한 | 역할 |
+|---|---|---|
+| `authorizeIssuer` / `revokeIssuer` | `onlyAdmin` | 참여 사업자(생성·편집 발급자) 등록 및 권한 회수 |
+| `registerContent(contentId, versionId, fileHash)` | `onlyAuthorizedIssuer` | 최초 생성본(V1) 등록 및 중복 파일 해시 차단 |
+| `addRevision(contentId, versionId, fileHash, prev)` | `onlyAuthorizedIssuer` | 편집본(V2/V3) 등록 및 이전 버전 연결 |
+| `changeStatus(contentId, versionId, status, note)` | `onlyAdmin` | 기존 기록 삭제 없이 `Active` → `Corrected` / `Revoked` 이력 누적 |
+| `getContent` / `getVersions` / `getStatusHistory` | Public (`view`) | 플랫폼 공통 상태·버전 계보·변경 이력 조회 |
+| `verifyFileHash` / `findByHash` | Public (`view`) | SHA-256 파일 해시 일치 검증 및 해시 기반 역조회 |
 
 ---
 
@@ -39,7 +43,7 @@ flowchart LR
 
 ```text
 ├── OriginChainRegistry.sol   # Solidity 스마트 컨트랙트
-├── demo.py                   # 로컬 EVM 전체 시나리오 실행 스크립트
+├── demo.py                   # 로컬 EVM(eth-tester) 10단계 검증 시나리오
 ├── OriginChain_PoC.ipynb     # 단계별 실행 노트북
 └── requirements.txt
 ```

@@ -11,12 +11,27 @@
 
 ---
 
-## 주요 구현
+## 아키텍처 및 오프라인 폴백
 
 SK하이닉스(`000660`) 일별 주가와 뉴스 제목·요약(snippet)을 거래일 기준으로 정렬해, 키워드·기사량·감성과 수익률 간의 **탐색적 상관관계**를 시각화하는 FastAPI 대시보드입니다.
 
-- **거래일 정렬**: 장 마감(15:30 KST) 이후 및 주말 뉴스를 다음 거래일에 배정해 시점 누수 방지
+```mermaid
+flowchart LR
+    SRC["NewsAPI · KIS Open API · CSV · 합성 데모(90거래일)"] --> ALIGN["거래일 정렬 (15:30 KST 마감 후 → 익거래일)"]
+    ALIGN --> NLP{"선택 패키지 유무"}
+    NLP -->|"로컬 전체 환경"| FULL["Kiwi 형태소 · Embedding · ChromaDB"]
+    NLP -->|"경량 배포 (Cloudtype)"| FALLBACK["TF-IDF · 정규식 오프라인 경로"]
+    FULL --> STAT["PCA · KMeans · Spearman (lag 0/1/2) · Bootstrap 95% CI · FDR"]
+    FALLBACK --> STAT
+    STAT --> WEB["FastAPI 대시보드 (SQLite · Docker)"]
+```
+
+---
+
+## 주요 구현
+
+- **거래일 정렬**: 정규장 마감(15:30 KST) 이후 및 주말 뉴스를 다음 실제 거래일에 배정해 시점 누수 방지
 - **탐색 분석**: TF-IDF · PCA · KMeans 토픽 군집화, 키워드 출현량과 lag 0/1/2 수익률의 Spearman 상관계수 · Bootstrap 95% 신뢰구간 · FDR 다중검정 보정 (40거래일 미만 시 표본 부족 경고)
-- **오프라인 폴백**: `kiwipiepy` · `sentence-transformers` · `ChromaDB` 미설치 배포 환경에서도 TF-IDF·정규식 경로로 자동 전환
-- **데이터 입력**: 키 없이 동작하는 합성 데모 모드(90거래일, 뉴스 100건+) 및 CSV 업로드 · NewsAPI · 한국투자증권(KIS) Open API 연동
-- **보안·테스트**: KIS 토큰 서버 메모리 캐싱(응답·로그 미노출), `pytest` 단위 테스트 구성
+- **오프라인 폴백**: `kiwipiepy` · `sentence-transformers` · `ChromaDB` 미설치 환경에서도 중단 없이 TF-IDF·정규식 경로로 자동 전환
+- **데모 모드 & 보안**: 외부 키 없이 즉시 동작하는 합성 데모 모드 제공, KIS 토큰은 서버 메모리에서만 만료 전까지 캐시해 응답·로그·프런트엔드 노출 차단
+- **테스트 (`tests/`)**: `pytest` 기반 뉴스 정렬(`test_news_alignment.py`), 분석 로직(`test_analysis.py`), API 모킹(`test_api_mock.py`), 헬스체크 검증
