@@ -75,7 +75,7 @@ jobs:
       - name: Guard against secrets, .env files, and local OS paths
         run: |
           python - <<'EOF'
-          import re, sys
+          import re, subprocess, sys
           from pathlib import Path
 
           forbidden_names = {".env", "worker.token"}
@@ -89,9 +89,11 @@ jobs:
               "os_path": re.compile(r"(/Users/[A-Za-z0-9._-]+|C:\\\\Users\\\\[A-Za-z0-9._-]+|C:\\Users\\[A-Za-z0-9._-]+)"),
           }
 
+          tracked = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
           issues = []
-          for p in sorted(Path(".").rglob("*")):
-              if not p.is_file() or ".git" in p.parts:
+          for rel in sorted(tracked):
+              p = Path(rel)
+              if not p.is_file():
                   continue
               if p.name in forbidden_names or (p.name.startswith(".env.") and p.name != ".env.example") or p.suffix.lower() in forbidden_exts:
                   issues.append(f"Forbidden file: {p}")
