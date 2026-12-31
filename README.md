@@ -29,10 +29,10 @@ A consolidated portfolio of 9 projects completed during the **Seoul National Uni
 
 ## 주요 실험 결과 미리보기
 
-| LendingClub 외부 테스트 (744,608건) | Amazon Fashion 포토리뷰 모델 비교 (n = 10,667) |
-| :---: | :---: |
-| [![LendingClub Strategy Comparison](projects/01-lendingclub-credit-risk/figures/strategy_comparison_summary.png)](projects/01-lendingclub-credit-risk/) | [![Fashion Model AP Comparison](projects/04-fashion-review-helpfulness/figures/model_comparison_ap.png)](projects/04-fashion-review-helpfulness/) |
-| [01. 상세 분석 및 노트북 →](projects/01-lendingclub-credit-risk/) | [04. 상세 실험 및 학습 모듈 →](projects/04-fashion-review-helpfulness/) |
+| LendingClub 외부 테스트 (744,608건) | Amazon Fashion 포토리뷰 모델 비교 (n = 10,667) | 양자 전이학습 IBM QPU 실측 (n = 128, 48회) |
+| :---: | :---: | :---: |
+| [![LendingClub Strategy Comparison](projects/01-lendingclub-credit-risk/figures/strategy_comparison_summary.png)](projects/01-lendingclub-credit-risk/) | [![Fashion Model AP Comparison](projects/04-fashion-review-helpfulness/figures/model_comparison_ap.png)](projects/04-fashion-review-helpfulness/) | [![Quantum Transfer Learning QPU AP](projects/04-fashion-review-helpfulness/quantum-transfer-learning/figures/qpu_repeat_ap_comparison.png)](projects/04-fashion-review-helpfulness/quantum-transfer-learning/) |
+| [01. 상세 분석 및 노트북 →](projects/01-lendingclub-credit-risk/) | [04. 상세 실험 및 학습 모듈 →](projects/04-fashion-review-helpfulness/) | [04-Q. 상세 실험 및 QPU 측정 결과 →](projects/04-fashion-review-helpfulness/quantum-transfer-learning/) |
 
 ---
 

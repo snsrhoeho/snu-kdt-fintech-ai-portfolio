@@ -1,0 +1,4 @@
+estimand,AP_difference,CI95_low,CI95_high,B,resampling_unit
+qpu_first_run_minus_classical,-0.027634087355515424,-0.07088314952356083,0.017102823011638506,4000,128 products (paired)
+qpu_mean_of_48_run_APs_minus_classical,-0.0014245609016815264,-0.022600573260098292,0.01856006981800617,4000,128 products (paired)
+qpu_raw_counts_pooled_minus_classical,-0.008639286690918402,-0.02689973806821962,0.011064307804909503,4000,128 products (paired)

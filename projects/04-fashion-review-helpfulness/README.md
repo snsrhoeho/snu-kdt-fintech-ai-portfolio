@@ -62,6 +62,12 @@ flowchart LR
 
 ---
 
+## 후속 실험 — 양자 전이학습 (IBM QPU)
+
+같은 데이터 분할에서 동결 DeBERTa 텍스트 표현을 4차원으로 줄여 **4큐비트 변분 양자 분류기(VQC)**에 넣고, 시뮬레이터에서 학습한 회로를 실제 IBM 양자 프로세서(`ibm_kingston`)에서 같은 Final 128건으로 48회 측정했습니다. 고전 텍스트 모델 AP `0.6471` 대비 QPU 48회 AP 평균 `0.6457`로 가까웠지만, 우위나 동등성은 확정하지 않았습니다. → [상세 결과](quantum-transfer-learning/)
+
+---
+
 ## 구성 및 실행
 
 ```text
@@ -69,7 +75,8 @@ flowchart LR
 ├── requirements.txt
 ├── training/                            # config, datasets, models(GMU/Concat), engine, optuna_search, smoke_test
 ├── notebooks/                           # Baseline, Text-only, Image-only, Concat, GMU 노트북
-└── figures/                             # 모델별 AP 비교 차트
+├── figures/                             # 모델별 AP 비교 차트
+└── quantum-transfer-learning/           # 후속 실험: 4큐비트 VQC의 IBM QPU 측정 결과
 ```
 
 로컬 실행 시 `FASHION_DATA_DIR` 환경변수 또는 `training/config.py` 경로에 분할 Parquet 파일을 배치합니다.

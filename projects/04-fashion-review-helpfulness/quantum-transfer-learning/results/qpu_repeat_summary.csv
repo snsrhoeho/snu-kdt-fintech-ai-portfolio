@@ -1,0 +1,14 @@
+metric,value
+backend,ibm_kingston
+active_physical_qubits,4
+reviews,128
+runs,48
+jobs,14
+shots_per_review_per_run,1024
+total_shots,6291456
+mean_AP_of_48_runs,0.6456558780856375
+AP_SD_of_48_runs,0.016239245915418036
+AP_min,0.6161067620745058
+AP_max,0.6800738893190055
+runs_above_classical_AP,20
+classical_AP_same_128_reviews,0.6470804389873188
