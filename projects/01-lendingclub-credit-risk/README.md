@@ -13,7 +13,7 @@
 
 ## 비교 설계 및 검증 파이프라인
 
-동일한 대출 표본과 설명변수를 사용해 **부도 예측 전략(Classification)**과 **수익률 예측 전략(Regression)**의 실제 투자 성과를 비교했습니다.
+동일한 대출 표본과 설명변수를 사용해 <b>부도 예측 전략(Classification)</b>과 <b>수익률 예측 전략(Regression)</b>의 실제 투자 성과를 비교했습니다.
 
 ```mermaid
 flowchart LR
